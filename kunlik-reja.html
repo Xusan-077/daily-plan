@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kunlik Reja — Xusan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0b0c0e;
+    --bg-2: #131519;
+    --card: #16181d;
+    --card-border: #23262d;
+    --orange: #f77d2a;
+    --orange-dim: #a8531c;
+    --green: #7cc47f;
+    --blue: #5aa9e6;
+    --text: #eceef1;
+    --text-dim: #8b909c;
+    --text-faint: #565b66;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 80px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before{
+    content:'';
+    position: fixed;
+    top: -20%; right: -10%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(247,125,42,0.10) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after{
+    content:'';
+    position: fixed;
+    bottom: -20%; left: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(90,169,230,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wrap{ max-width: 720px; margin: 0 auto; position: relative; z-index: 1;}
+
+  header{ margin-bottom: 28px; }
+  .eyebrow{
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 8px;
+  }
+  h1{
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 0.95;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+  h1 span{ color: var(--orange); }
+  .sub{
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-top: 8px;
+    max-width: 480px;
+  }
+
+  .tabs{
+    display: flex;
+    gap: 8px;
+    margin: 28px 0 24px;
+    background: var(--bg-2);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--card-border);
+  }
+  .tab{
+    flex: 1;
+    text-align: center;
+    padding: 12px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-dim);
+    transition: all 0.25s ease;
+    user-select: none;
+    position: relative;
+  }
+  .tab .tag{
+    display:block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+    opacity: 0.7;
+  }
+  .tab.active{
+    background: var(--orange);
+    color: #14100c;
+  }
+  .tab.active .tag{ color: #3a2410; }
+
+  .stats{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .stat{
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px 12px;
+  }
+  .stat .num{
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--orange);
+    line-height: 1;
+  }
+  .stat .lbl{
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .timeline{
+    position: relative;
+    padding-left: 28px;
+  }
+  .timeline::before{
+    content:'';
+    position: absolute;
+    left: 6px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--orange-dim), var(--card-border) 90%);
+  }
+
+  .item{
+    position: relative;
+    padding-bottom: 18px;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: rise 0.5s ease forwards;
+  }
+  .item:last-child{ padding-bottom: 0; }
+  @keyframes rise{ to{ opacity: 1; transform: translateY(0); } }
+
+  .dot{
+    position: absolute;
+    left: -28px; top: 4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--text-faint);
+    z-index: 2;
+  }
+  .item.type-meal .dot{ border-color: var(--green); background: var(--green); }
+  .item.type-study .dot{ border-color: var(--blue); background: var(--blue); }
+  .item.type-gym .dot{ border-color: var(--orange); background: var(--orange); }
+  .item.type-rest .dot{ border-color: #a06adf; background: #a06adf; }
+  .item.type-travel .dot{ border-color: var(--text-faint); background: var(--bg); }
+
+  .card{
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .card:hover{ border-color: var(--orange-dim); transform: translateX(2px); }
+
+  .row-top{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .time{
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--orange);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge{
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+    color: var(--text-dim);
+    background: var(--bg-2);
+    border: 1px solid var(--card-border);
+  }
+  .title{
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .meal{
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--card-border);
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+  .meal svg{ flex-shrink:0; margin-top:2px; }
+  .note{
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  .legend{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--card-border);
+  }
+  .legend-item{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .legend-dot{ width: 9px; height: 9px; border-radius: 50%; }
+
+  footer{
+    margin-top: 32px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-faint);
+    font-family: 'Space Mono', monospace;
+  }
+
+  @media (max-width: 480px){
+    h1{ font-size: 42px; }
+    .stats{ grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .stat .num{ font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Xusan · Shaxsiy jadval</div>
+    <h1>KUNLIK<br><span>REJIM.</span></h1>
+    <p class="sub">O'qish, ish, sport va oziqlanish — bitta tizimda. Toq va juft kunlar uchun alohida rejalashtirilgan.</p>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-odd" onclick="showDay('odd')">
+      TOQ KUNLAR
+      <span class="tag">Math + English</span>
+    </div>
+    <div class="tab" id="tab-even" onclick="showDay('even')">
+      JUFT KUNLAR
+      <span class="tag">Zal + Basseyn</span>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="timeline" id="timeline"></div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span>Ovqat</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>O'qish / Ish</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--orange)"></span>Sport</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#a06adf"></span>Dam olish / CS2</div>
+    <div class="legend-item"><span class="legend-dot" style="background:transparent;border:2px solid var(--text-faint)"></span>Yo'l</div>
+  </div>
+
+  <footer>SOG'LOM TARTIB — HAR KUN BIR XIL INTIZOM</footer>
+</div>
+
+<script>
+const forkIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7cc47f" stroke-width="2"><path d="M18 2v20M6 2v6a2 2 0 002 2h0a2 2 0 002-2V2M6 2v20M14 2v10a2 2 0 002 2h2"/></svg>`;
+
+const days = {
+  odd: {
+    stats: [
+      {num:'2h', lbl:'IELTS'},
+      {num:'2h', lbl:'Math HW'},
+      {num:'8h', lbl:'Uyqu'}
+    ],
+    items: [
+      {t:'06:30', type:'meal', title:'Uyg\'onish + Nonushta', meal:'3 tuxum oqi + 1 butun tuxum, 50g afisanka, 1/2 banan'},
+      {t:'07:00–09:00', type:'study', title:'IELTS tayyorgarlik', badge:'2 SOAT', note:'Writing/Reading/Listening aylanma tartibda'},
+      {t:'09:00–10:00', type:'travel', title:'Minorga yo\'l', note:'Yo\'lda IELTS lug\'at (vocab) qaytarish'},
+      {t:'10:00–12:00', type:'study', title:'Matematika darsi', badge:'GRANT EDU', note:'Minor markazida'},
+      {t:'12:00–13:00', type:'travel', title:'Uyga qaytish yo\'li'},
+      {t:'13:00–13:30', type:'meal', title:'Tushlik', meal:'150g tovuq file + 150g guruch'},
+      {t:'13:30–15:00', type:'study', title:'EduMRX', badge:'1.5 SOAT', note:'Loyiha vaqti qisqartirildi'},
+      {t:'15:00–17:00', type:'study', title:'Matematika uy ishi', badge:'2 SOAT', note:'Dars hali yodda bo\'lgan paytda mustahkamlash'},
+      {t:'17:00–17:15', type:'meal', title:'Peregruzka', meal:'250g qaynatilgan mol go\'shti'},
+      {t:'17:15–18:00', type:'travel', title:'Tayyorgarlik + Inter\'ga yo\'l', note:'Chiqish vaqti: 18:00'},
+      {t:'18:30–20:00', type:'study', title:'English darsi', badge:'INTERNATIONAL SCHOOL', note:'90 daqiqa'},
+      {t:'20:00–20:30', type:'travel', title:'Uyga qaytish yo\'li'},
+      {t:'20:30–21:00', type:'meal', title:'Kechki ovqat', meal:'250g tovuq file + sabzavot salat'},
+      {t:'21:00', type:'meal', title:'Protein + meva', meal:'1 portsiya protein, 1 ta yashil olma'},
+      {t:'21:00–22:00', type:'rest', title:'CS2 / Dam olish', badge:'FREE TIME'},
+      {t:'22:00–22:20', type:'rest', title:'Dush + tayyorgarlik'},
+      {t:'22:20–22:30', type:'rest', title:'Kitob o\'qish / ertangi kunni rejalashtirish', note:'Ekrandan uzoqda, uyqu sifatini oshiradi'},
+      {t:'22:30', type:'rest', title:'Uxlash', badge:'LIGHTS OUT'}
+    ]
+  },
+  even: {
+    stats: [
+      {num:'2h', lbl:'IELTS'},
+      {num:'2.5h', lbl:'Zal+Basseyn'},
+      {num:'8h', lbl:'Uyqu'}
+    ],
+    items: [
+      {t:'06:30', type:'meal', title:'Uyg\'onish + Nonushta', meal:'3 tuxum oqi + 1 butun tuxum, 50g afisanka, 1/2 banan'},
+      {t:'07:00–09:00', type:'study', title:'IELTS tayyorgarlik', badge:'2 SOAT', note:'Writing/Reading/Listening aylanma tartibda'},
+      {t:'09:00–12:00', type:'study', title:'EduMRX', badge:'3 SOAT'},
+      {t:'12:00–12:20', type:'rest', title:'Tanaffus', note:'Choy, cho\'zilish (stretching)'},
+      {t:'13:00–13:30', type:'meal', title:'Tushlik', meal:'150g tovuq file + 150g guruch'},
+      {t:'13:30–16:00', type:'study', title:'EduMRX', badge:'2.5 SOAT', note:'Loyiha vaqti qisqartirildi'},
+      {t:'16:00–16:15', type:'meal', title:'Peregruzka', meal:'250g qaynatilgan mol go\'shti', note:'Mashqdan oldingi asosiy energiya manbai'},
+      {t:'16:15–17:30', type:'rest', title:'Erkin vaqt / xonani tartibga solish', badge:'ERKIN'},
+      {t:'17:30–18:00', type:'travel', title:'Zalga yo\'l'},
+      {t:'18:00–19:30', type:'gym', title:'Workout (trenyor bilan)', badge:'ZAL', note:'Faqat suv iching'},
+      {t:'19:30–20:30', type:'gym', title:'Basseyn', badge:'SWIMMING', note:'Faqat suv iching'},
+      {t:'20:30–21:00', type:'travel', title:'Uyga qaytish yo\'li'},
+      {t:'21:00–21:20', type:'meal', title:'Kechki ovqat', meal:'250g tovuq file + sabzavot salat'},
+      {t:'21:20', type:'meal', title:'Protein + meva', meal:'1 portsiya protein, 1 ta yashil olma'},
+      {t:'21:20–21:40', type:'rest', title:'Cho\'zilish (stretching)', note:'Mushak tiklanishini tezlashtiradi, ertangi og\'riqni kamaytiradi'},
+      {t:'21:40–22:15', type:'rest', title:'CS2 / Dam olish', badge:'FREE TIME'},
+      {t:'22:15–22:30', type:'rest', title:'Dush + uxlashga tayyorgarlik'},
+      {t:'22:30', type:'rest', title:'Uxlash', badge:'LIGHTS OUT'}
+    ]
+  }
+};
+
+function render(dayKey){
+  const day = days[dayKey];
+  const statsEl = document.getElementById('stats');
+  statsEl.innerHTML = day.stats.map(s => `
+    <div class="stat"><div class="num">${s.num}</div><div class="lbl">${s.lbl}</div></div>
+  `).join('');
+
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = day.items.map((it, i) => `
+    <div class="item type-${it.type}" style="animation-delay:${i*0.04}s">
+      <div class="dot"></div>
+      <div class="card">
+        <div class="row-top">
+          <span class="time">${it.t}</span>
+          ${it.badge ? `<span class="badge">${it.badge}</span>` : ''}
+        </div>
+        <div class="title">${it.title}</div>
+        ${it.meal ? `<div class="meal">${forkIcon}<span>${it.meal}</span></div>` : ''}
+        ${it.note ? `<div class="note">${it.note}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function showDay(key){
+  document.getElementById('tab-odd').classList.toggle('active', key==='odd');
+  document.getElementById('tab-even').classList.toggle('active', key==='even');
+  render(key);
+}
+
+render('odd');
+</script>
+</body>
+</html>
